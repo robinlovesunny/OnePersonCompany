@@ -1,0 +1,11 @@
+<template>
+  <MainLayout />
+</template>
+
+<script setup>
+import MainLayout from '@/layouts/MainLayout.vue'
+</script>
+
+<style>
+/* Global styles are in src/styles/main.css */
+</style>
