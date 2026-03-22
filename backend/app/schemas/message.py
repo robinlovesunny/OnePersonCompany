@@ -14,6 +14,7 @@ class MessageOut(BaseModel):
     sender_type: str
     agent_id: str | None = None
     department_id: str | None = None
+    department_name: str | None = None
     content: str
     message_type: str
     attachments: list[Any] = []

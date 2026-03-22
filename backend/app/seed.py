@@ -25,8 +25,8 @@ COMPANY_DATA = {
     "industry": "科技",
     "description": "AI驱动的一人公司管理平台",
     "llm_config": {
-        "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "model": "qwen-plus",
+        "api_base": "https://coding.dashscope.aliyuncs.com/v1",
+        "model": "kimi-k2.5",
     },
 }
 

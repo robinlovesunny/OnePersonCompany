@@ -20,6 +20,7 @@ def _serialize_message(msg) -> dict:
         "sender_type": msg.sender_type,
         "agent_id": str(msg.agent_id) if msg.agent_id else None,
         "department_id": str(msg.department_id) if msg.department_id else None,
+        "department_name": msg.department.name if msg.department else None,
         "content": msg.content,
         "message_type": msg.message_type,
         "attachments": msg.attachments,

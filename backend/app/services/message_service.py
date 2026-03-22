@@ -3,6 +3,7 @@ import uuid
 
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.models import ChatMessage
 
@@ -16,7 +17,7 @@ async def get_messages(
     page_size: int = 50,
 ) -> tuple[list[ChatMessage], int]:
     """Get paginated messages with optional department filter."""
-    query = select(ChatMessage).where(ChatMessage.company_id == DEFAULT_COMPANY_ID)
+    query = select(ChatMessage).options(joinedload(ChatMessage.department)).where(ChatMessage.company_id == DEFAULT_COMPANY_ID)
     count_query = select(func.count(ChatMessage.id)).where(
         ChatMessage.company_id == DEFAULT_COMPANY_ID
     )

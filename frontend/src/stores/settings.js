@@ -6,6 +6,7 @@ export const useSettingsStore = defineStore('settings', () => {
   // State
   const globalConfig = ref(null)
   const departmentConfigs = ref({})
+  const modelGroups = ref([])
   const loading = ref(false)
   const error = ref(null)
   const saving = ref(false)
@@ -91,10 +92,22 @@ export const useSettingsStore = defineStore('settings', () => {
     return departmentConfigs.value[deptId] || null
   }
 
+  async function fetchAvailableModels() {
+    try {
+      const res = await settingsApi.getAvailableModels()
+      if (res.success && res.data?.groups) {
+        modelGroups.value = res.data.groups
+      }
+    } catch (e) {
+      console.error('Fetch available models error:', e)
+    }
+  }
+
   return {
     // State
     globalConfig,
     departmentConfigs,
+    modelGroups,
     loading,
     error,
     saving,
@@ -103,6 +116,7 @@ export const useSettingsStore = defineStore('settings', () => {
     updateGlobalConfig,
     fetchDepartmentConfig,
     updateDepartmentConfig,
-    getDepartmentConfig
+    getDepartmentConfig,
+    fetchAvailableModels
   }
 })

@@ -3,6 +3,7 @@ import uuid
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.models import Company, Agent, Department
 from app.utils.crypto import encrypt_api_key, decrypt_api_key, mask_api_key
@@ -71,6 +72,7 @@ async def update_global_llm_config(db: AsyncSession, data: dict) -> dict:
         config["api_key"] = encrypt_api_key(data["api_key"])
     
     company.llm_config = config
+    flag_modified(company, "llm_config")
     await db.flush()
     await db.refresh(company)
     
@@ -152,6 +154,7 @@ async def update_department_llm_config(
         config["api_key"] = encrypt_api_key(data["api_key"])
     
     agent.model_config_data = config
+    flag_modified(agent, "model_config_data")
     await db.flush()
     await db.refresh(agent)
     

@@ -272,16 +272,24 @@ class BaseAgent:
             else:
                 agent_reply = f"配置错误：{error_msg}"
         except Exception as e:
-            # Handle various errors
+            # Handle various errors with specific messages
             error_str = str(e).lower()
             if "timeout" in error_str:
                 agent_reply = "请求超时，请稍后重试"
-            elif "api key" in error_str or "invalid" in error_str or "unauthorized" in error_str or "401" in error_str:
-                agent_reply = "请先在设置中配置 LLM API Key"
-            elif "connection" in error_str or "network" in error_str:
-                agent_reply = "网络连接异常，请检查 LLM API 配置"
+            elif "invalid_api_key" in error_str or "incorrect api key" in error_str:
+                agent_reply = "API Key 无效，请在设置中检查并重新配置"
+            elif "unauthorized" in error_str or "401" in error_str or "authentication" in error_str:
+                agent_reply = "API Key 认证失败，请检查 Key 是否正确"
+            elif "model" in error_str and ("not found" in error_str or "does not exist" in error_str or "not exist" in error_str):
+                agent_reply = "模型不存在或不可用，请在设置中检查模型名称"
+            elif "connection" in error_str or "network" in error_str or "connect" in error_str:
+                agent_reply = "网络连接异常，请检查 API Base URL 配置是否正确"
+            elif "rate" in error_str and "limit" in error_str:
+                agent_reply = "请求频率超限，请稍后重试"
+            elif "insufficient" in error_str and ("quota" in error_str or "balance" in error_str):
+                agent_reply = "API 额度不足，请检查账户余额"
             else:
-                agent_reply = "抱歉，我暂时无法回答，请稍后重试"
+                agent_reply = f"请求失败：{str(e)[:200]}"
         
         # Save agent reply
         agent_message = await self._save_message(agent_reply, "agent")

@@ -31,6 +31,32 @@ async def update_global_llm_config(
     return ok(result)
 
 
+@router.get("/models")
+async def get_available_models():
+    """获取可用模型列表"""
+    from app.schemas.settings import ModelListResponse, ModelGroup, ModelOption
+    
+    models = ModelListResponse(groups=[
+        ModelGroup(brand="千问", models=[
+            ModelOption(name="qwen3.5-plus", capabilities=["文本生成", "深度思考", "视觉理解"]),
+            ModelOption(name="qwen3-max-2026-01-23", capabilities=["文本生成", "深度思考"]),
+            ModelOption(name="qwen3-coder-next", capabilities=["文本生成"]),
+            ModelOption(name="qwen3-coder-plus", capabilities=["文本生成"]),
+        ]),
+        ModelGroup(brand="智谱", models=[
+            ModelOption(name="glm-5", capabilities=["文本生成", "深度思考"]),
+            ModelOption(name="glm-4.7", capabilities=["文本生成", "深度思考"]),
+        ]),
+        ModelGroup(brand="Kimi", models=[
+            ModelOption(name="kimi-k2.5", capabilities=["文本生成", "深度思考", "视觉理解"]),
+        ]),
+        ModelGroup(brand="MiniMax", models=[
+            ModelOption(name="MiniMax-M2.5", capabilities=["文本生成", "深度思考"]),
+        ]),
+    ])
+    return ok(models)
+
+
 @router.get("/llm/{department_id}")
 async def get_department_llm_config(
     department_id: str,

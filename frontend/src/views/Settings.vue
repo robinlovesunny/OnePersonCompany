@@ -46,10 +46,14 @@
 
           <div class="form-group">
             <label class="form-label">模型名称</label>
-            <CyberInput 
-              v-model="globalForm.model" 
-              placeholder="gpt-4-turbo-preview"
-            />
+            <select v-model="globalForm.model" class="cyber-select">
+              <option value="" disabled>请选择模型</option>
+              <optgroup v-for="group in modelGroups" :key="group.brand" :label="group.brand">
+                <option v-for="m in group.models" :key="m.name" :value="m.name">
+                  {{ m.name }}
+                </option>
+              </optgroup>
+            </select>
             <p class="form-hint">使用的模型标识符</p>
           </div>
 
@@ -78,7 +82,7 @@
               <label class="form-label">Max Tokens</label>
               <CyberInput 
                 v-model.number="globalForm.max_tokens" 
-                type="text"
+                type="number"
                 placeholder="2048"
               />
               <p class="form-hint">单次回复的最大 token 数</p>
@@ -176,10 +180,14 @@
 
               <div class="form-group">
                 <label class="form-label">模型名称</label>
-                <CyberInput 
-                  v-model="deptForms[dept.id].model" 
-                  placeholder="使用全局配置"
-                />
+                <select v-model="deptForms[dept.id].model" class="cyber-select">
+                  <option value="">使用全局配置</option>
+                  <optgroup v-for="group in modelGroups" :key="group.brand" :label="group.brand">
+                    <option v-for="m in group.models" :key="m.name" :value="m.name">
+                      {{ m.name }}
+                    </option>
+                  </optgroup>
+                </select>
               </div>
 
               <div class="form-row">
@@ -200,7 +208,7 @@
                   <label class="form-label">Max Tokens</label>
                   <CyberInput 
                     v-model.number="deptForms[dept.id].max_tokens" 
-                    type="text"
+                    type="number"
                     placeholder="2048"
                   />
                 </div>
@@ -250,6 +258,9 @@ import { useToast } from '@/composables/useToast'
 const settingsStore = useSettingsStore()
 const departmentStore = useDepartmentStore()
 const toast = useToast()
+
+// Get modelGroups from store
+const modelGroups = computed(() => settingsStore.modelGroups)
 
 // State
 const testing = ref(false)
@@ -332,8 +343,8 @@ async function saveGlobalConfig() {
   if (globalForm.api_base) data.api_base = globalForm.api_base
   if (globalForm.api_key) data.api_key = globalForm.api_key
   if (globalForm.model) data.model = globalForm.model
-  data.temperature = globalForm.temperature
-  data.max_tokens = globalForm.max_tokens
+  data.temperature = parseFloat(globalForm.temperature)
+  data.max_tokens = parseInt(globalForm.max_tokens)
   
   const success = await settingsStore.updateGlobalConfig(data)
   if (success) {
@@ -352,8 +363,8 @@ async function saveDeptConfig(deptId) {
   if (form.api_base) data.api_base = form.api_base
   if (form.api_key) data.api_key = form.api_key
   if (form.model) data.model = form.model
-  data.temperature = form.temperature
-  data.max_tokens = form.max_tokens
+  data.temperature = parseFloat(form.temperature)
+  data.max_tokens = parseInt(form.max_tokens)
   
   const success = await settingsStore.updateDepartmentConfig(deptId, data)
   if (success) {
@@ -423,6 +434,7 @@ watch(departments, async (deps) => {
 // Lifecycle
 onMounted(async () => {
   await settingsStore.fetchGlobalConfig()
+  await settingsStore.fetchAvailableModels()
   await departmentStore.fetchDepartments()
 })
 </script>
@@ -699,5 +711,45 @@ onMounted(async () => {
   .form-row {
     flex-direction: column;
   }
+}
+
+/* Cyber Select */
+.cyber-select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-dark, #0a0e17);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 4px;
+  color: var(--text-primary, #e0e0e0);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300f0ff' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.cyber-select:focus {
+  border-color: var(--primary-neon-blue, #00f0ff);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+}
+
+.cyber-select:hover {
+  border-color: rgba(0, 240, 255, 0.4);
+}
+
+.cyber-select option {
+  background: var(--bg-card, #141925);
+  color: var(--text-primary, #e0e0e0);
+  padding: 8px;
+}
+
+.cyber-select optgroup {
+  background: var(--bg-dark, #0a0e17);
+  color: var(--primary-neon-blue, #00f0ff);
+  font-weight: bold;
 }
 </style>

@@ -102,30 +102,22 @@
 
       <!-- Chat Panel (Desktop) -->
       <aside 
-        class="chat-panel"
-        :class="{ 'chat-panel--visible': isChatPanelVisible }"
+        class="chat-aside"
+        :class="{ 'chat-aside--visible': isChatPanelVisible }"
       >
-        <div class="chat-panel__header">
+        <div class="chat-aside__header">
           <MessageSquare :size="20" />
           <span>全局聊天</span>
-          <button class="chat-panel__close" @click="isChatPanelVisible = false">
+          <button class="chat-aside__close" @click="isChatPanelVisible = false">
             <X :size="18" />
           </button>
         </div>
-        <div class="chat-panel__body">
+        <div class="chat-aside__body">
           <ChatPanel 
-            v-if="ceoAgentId"
-            :department-id="ceoDept?.id"
-            :agent-id="ceoAgentId"
-            :agent-info="ceoAgentInfo"
+            :global-mode="true"
             height="100%"
             :show-header="true"
           />
-          <div v-else class="chat-panel__placeholder">
-            <Bot :size="48" class="chat-panel__placeholder-icon" />
-            <p>全局聊天</p>
-            <p class="chat-panel__placeholder-sub">加载中...</p>
-          </div>
         </div>
       </aside>
 
@@ -221,11 +213,44 @@ const deptIcons = {
 const departments = computed(() => {
   const depts = dashboardStore.departmentList
   if (depts.length === 0) {
-    // Fallback while loading
+    // Fallback while loading - use seed data UUIDs
     return [
-      { id: 'ceo', name: 'CEO 办公室', code: 'ceo', stats: { status: 'normal' } },
-      { id: 'finance', name: '财务部', code: 'finance', stats: { status: 'normal' } },
-      { id: 'rd', name: '研发部', code: 'rd', stats: { status: 'normal' } }
+      { 
+        id: '00000000-0000-0000-0000-000000000010',
+        name: 'CEO 办公室', 
+        code: 'ceo', 
+        stats: { status: 'normal' },
+        agents: [{
+          id: '00000000-0000-0000-0000-000000000100',
+          name: 'CEO Assistant',
+          codename: 'ATLAS',
+          avatar_config: { color: '#00f0ff' }
+        }]
+      },
+      { 
+        id: '00000000-0000-0000-0000-000000000011',
+        name: '财务部', 
+        code: 'finance', 
+        stats: { status: 'normal' },
+        agents: [{
+          id: '00000000-0000-0000-0000-000000000101',
+          name: 'CFO Agent',
+          codename: 'LEDGER',
+          avatar_config: { color: '#ffd700' }
+        }]
+      },
+      { 
+        id: '00000000-0000-0000-0000-000000000012',
+        name: '研发部', 
+        code: 'rd', 
+        stats: { status: 'normal' },
+        agents: [{
+          id: '00000000-0000-0000-0000-000000000102',
+          name: 'CTO Agent',
+          codename: 'NEXUS',
+          avatar_config: { color: '#bc13fe' }
+        }]
+      }
     ]
   }
   return depts
@@ -290,12 +315,16 @@ function handleResize() {
   }
 }
 
-// Initialize chat with CEO agent when panel opens
-watch(isChatPanelVisible, (visible) => {
-  if (visible && ceoAgentId.value && !chatStore.currentAgentId) {
-    chatStore.setCurrentDepartment(ceoDept.value?.id, ceoAgentId.value, ceoAgentInfo.value)
-  }
-})
+// Initialize global chat when panel opens
+watch(
+  () => isChatPanelVisible.value,
+  (visible) => {
+    if (visible) {
+      chatStore.setGlobalMode()
+    }
+  },
+  { immediate: true }
+)
 
 // Auto collapse sidebar on tablet
 watch(isTablet, (val) => {
@@ -546,8 +575,8 @@ onUnmounted(() => {
   transition: margin var(--transition-normal);
 }
 
-/* ========== Chat Panel ========== */
-.chat-panel {
+/* ========== Chat Aside (Layout-level chat panel) ========== */
+.chat-aside {
   position: fixed;
   top: var(--topbar-height);
   right: 0;
@@ -562,11 +591,11 @@ onUnmounted(() => {
   z-index: 90;
 }
 
-.chat-panel--visible {
+.chat-aside--visible {
   transform: translateX(0);
 }
 
-.chat-panel__header {
+.chat-aside__header {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -576,7 +605,7 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-.chat-panel__close {
+.chat-aside__close {
   margin-left: auto;
   background: transparent;
   border: none;
@@ -590,18 +619,18 @@ onUnmounted(() => {
   transition: color var(--transition-fast);
 }
 
-.chat-panel__close:hover {
+.chat-aside__close:hover {
   color: var(--primary-neon-blue);
 }
 
-.chat-panel__body {
+.chat-aside__body {
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.chat-panel__placeholder {
+.chat-aside__placeholder {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -612,17 +641,17 @@ onUnmounted(() => {
   padding: 20px;
 }
 
-.chat-panel__placeholder-icon {
+.chat-aside__placeholder-icon {
   color: var(--primary-neon-purple);
   margin-bottom: 16px;
   opacity: 0.5;
 }
 
-.chat-panel__placeholder p {
+.chat-aside__placeholder p {
   margin: 0;
 }
 
-.chat-panel__placeholder-sub {
+.chat-aside__placeholder-sub {
   font-size: 12px;
   margin-top: 8px !important;
 }
@@ -677,11 +706,11 @@ onUnmounted(() => {
     margin-right: 0;
   }
 
-  .chat-panel {
+  .chat-aside {
     box-shadow: -5px 0 30px rgba(0, 0, 0, 0.3);
   }
 
-  .chat-panel__close {
+  .chat-aside__close {
     display: flex;
   }
 
@@ -711,13 +740,13 @@ onUnmounted(() => {
     padding-bottom: 80px;
   }
 
-  .chat-panel {
+  .chat-aside {
     width: 100%;
     top: 0;
     border-left: none;
   }
 
-  .chat-panel__close {
+  .chat-aside__close {
     display: flex;
   }
 }

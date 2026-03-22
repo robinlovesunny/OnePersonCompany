@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     
     # LLM Configuration
-    llm_api_base: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    llm_api_base: str = "https://coding.dashscope.aliyuncs.com/v1"
     llm_api_key: str = "your-api-key-here"
-    llm_model: str = "qwen-plus"
+    llm_model: str = "kimi-k2.5"
     
     # Security
     secret_key: str = "your-secret-key-for-encryption"
